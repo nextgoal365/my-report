@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Form Submissions</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Login Page */
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-box h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: #1e293b;
+        }
+
+        .login-box p {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .login-form input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .login-form input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c00;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .dashboard-header {
+            background: white;
+            padding: 24px 32px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dashboard-header h1 {
+            font-size: 24px;
+            color: #1e293b;
+        }
+
+        .logout-btn {
+            padding: 10px 24px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-card .icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card .value {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .label {
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .stat-total .value { color: #667eea; }
+        .stat-today .value { color: #10b981; }
+        .stat-month .value { color: #3b82f6; }
+        .stat-pending .value { color: #f59e0b; }
+        .stat-done .value { color: #22c55e; }
+        .stat-na .value { color: #94a3b8; }
+
+        /* Table Container */
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            padding: 24px 32px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background: #f8fafc;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 16px;
+            font-weight: 700;
+            color: #475569;
+            border-bottom: 2px solid #e2e8f0;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #334155;
+        }
+
+        tbody tr {
+            transition: all 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        /* Status Colors */
+        tbody tr.status-y {
+            background: #f0fdf4;
+        }
+        tbody tr.status-y:hover {
+            background: #dcfce7;
+        }
+
+        tbody tr.status-p {
+            background: #fefce8;
+        }
+        tbody tr.status-p:hover {
+            background: #fef9c3;
+        }
+
+        tbody tr.status-n {
+            background: #f8fafc;
+        }
+        tbody tr.status-n:hover {
+            background: #f1f5f9;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-badge.status-y {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .status-badge.status-p {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+        .status-badge.status-n {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .id-badge {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .timestamp {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .message-cell {
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px 32px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .pagination-info {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .pagination-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .page-btn {
+            padding: 10px 20px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            color: #334155;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .page-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .page-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        /* Loading & Empty States */
+        .loading, .empty-state, .error-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #64748b;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e2e8f0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .table-wrapper {
+                padding: 16px;
+            }
+
+            th, td {
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+
+            .pagination {
+                flex-direction: column;
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginContainer" class="login-container">
+        <div class="login-box">
+            <h1>🔒 Dashboard Login</h1>
+            <p>Enter password to access reports</p>
+            <div id="loginError"></div>
+            <form id="loginForm" class="login-form">
+                <input 
+                    type="password" 
+                    id="passwordInput" 
+                    placeholder="Enter password"
+                    required
+                    autocomplete="off"
+                >
+                <button type="submit" class="login-btn">Access Dashboard</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="dashboard">
+        <div class="dashboard-header">
+            <h1>📊 Form Submissions Report</h1>
+            <button onclick="logout()" class="logout-btn">Logout</button>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card stat-total">
+                <div class="icon">📋</div>
+                <div class="value" id="statTotal">-</div>
+                <div class="label">Total Records</div>
+            </div>
+            <div class="stat-card stat-today">
+                <div class="icon">📅</div>
+                <div class="value" id="statToday">-</div>
+                <div class="label">Today</div>
+            </div>
+            <div class="stat-card stat-month">
+                <div class="icon">📆</div>
+                <div class="value" id="statMonth">-</div>
+                <div class="label">This Month</div>
+            </div>
+            <div class="stat-card stat-pending">
+                <div class="icon">⏳</div>
+                <div class="value" id="statPending">-</div>
+                <div class="label">Pending</div>
+            </div>
+            <div class="stat-card stat-done">
+                <div class="icon">✅</div>
+                <div class="value" id="statDone">-</div>
+                <div class="label">Done</div>
+            </div>
+            <div class="stat-card stat-na">
+                <div class="icon">❌</div>
+                <div class="value" id="statNA">-</div>
+                <div class="label">N/A</div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+            <div id="tableContent" class="table-wrapper">
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <div>Loading data...</div>
+                </div>
+            </div>
+            
+            <!-- Pagination -->
+            <div class="pagination">
+                <div class="pagination-info" id="paginationInfo">
+                    Showing - of - records
+                </div>
+                <div class="pagination-buttons">
+                    <button class="page-btn" id="prevBtn" onclick="previousPage()">← Previous</button>
+                    <button class="page-btn" id="nextBtn" onclick="nextPage()">Next →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ⚠️ REPLACE THIS with your Google Apps Script Web App URL (Dashboard script)
+        const DASHBOARD_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwcsJhE9ylCZz39Y_8WcvSsQ6LMxWISZ0TJXmuBRwLkSmUhRZGkRqDtj-VfENLIcSDl/exec';
+        
+        let currentPage = 1;
+        let currentPassword = '';
+
+        // Check if already logged in
+        window.onload = function() {
+            const savedPassword = localStorage.getItem('dashboardPassword');
+            if (savedPassword) {
+                currentPassword = savedPassword;
+                showDashboard();
+                loadData(1);
+            }
+        };
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const password = document.getElementById('passwordInput').value;
+            const loginBtn = e.target.querySelector('button');
+            
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Verifying...';
+            
+            // Test password by making API call
+            try {
+                const response = await fetch(`${DASHBOARD_SCRIPT_URL}?pwd=${encodeURIComponent(password)}&page=1`);
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    // Save password and show dashboard
+                    currentPassword = password;
+                    localStorage.setItem('dashboardPassword', password);
+                    showDashboard();
+                    loadData(1);
+                } else {
+                    showLoginError('❌ Incorrect password');
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Access Dashboard';
+                }
+            } catch (error) {
+                showLoginError('❌ Connection error. Check your script URL.');
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Access Dashboard';
+            }
+        });
+
+        function showLoginError(message) {
+            document.getElementById('loginError').innerHTML = `<div class="error-message">${message}</div>`;
+        }
+
+        function showDashboard() {
+            document.getElementById('loginContainer').style.display = 'none';
+            document.getElementById('dashboard').classList.add('active');
+        }
+
+        function logout() {
+            localStorage.removeItem('dashboardPassword');
+            location.reload();
+        }
+
+        async function loadData(page) {
+            currentPage = page;
+            
+            try {
+                const response = await fetch(`${DASHBOARD_SCRIPT_URL}?pwd=${encodeURIComponent(currentPassword)}&page=${page}`);
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    updateStats(result.stats);
+                    renderTable(result.data, result.stats.total > 0);
+                    updatePagination(result.pagination);
+                } else {
+                    showError('Error: ' + result.message);
+                }
+            } catch (error) {
+                showError('Failed to load data: ' + error.message);
+            }
+        }
+
+        function updateStats(stats) {
+            document.getElementById('statTotal').textContent = stats.total;
+            document.getElementById('statToday').textContent = stats.today;
+            document.getElementById('statMonth').textContent = stats.month;
+            document.getElementById('statPending').textContent = stats.pending;
+            document.getElementById('statDone').textContent = stats.done;
+            document.getElementById('statNA').textContent = stats.na;
+        }
+
+        function renderTable(data, hasData) {
+            const content = document.getElementById('tableContent');
+            
+            if (!hasData) {
+                content.innerHTML = `
+                    <div class="empty-state">
+                        <h3>No submissions yet</h3>
+                        <p>Form submissions will appear here</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const rows = data.map(row => {
+                const statusClass = `status-${row.status.toLowerCase()}`;
+                const statusLabel = {
+                    'Y': '✅ Done',
+                    'P': '⏳ Pending',
+                    'N': '❌ N/A'
+                }[row.status] || row.status;
+
+                return `
+                    <tr class="${statusClass}">
+                        <td><span class="id-badge">#${row.id}</span></td>
+                        <td class="timestamp">${escapeHtml(row.timestamp)}</td>
+                        <td><strong>${escapeHtml(row.name)}</strong></td>
+                        <td>${escapeHtml(row.service)}</td>
+                        <td class="message-cell" title="${escapeHtml(row.message)}">${escapeHtml(row.message)}</td>
+                        <td>
+                            <span class="status-badge ${statusClass}">${statusLabel}</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            content.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Timestamp</th>
+                            <th>Name</th>
+                            <th>Service</th>
+                            <th>Message</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rows}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function updatePagination(pagination) {
+            const info = document.getElementById('paginationInfo');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            const start = (pagination.currentPage - 1) * pagination.perPage + 1;
+            const end = Math.min(pagination.currentPage * pagination.perPage, pagination.totalRecords);
+            
+            info.textContent = `Showing ${start}-${end} of ${pagination.totalRecords} records`;
+            
+            prevBtn.disabled = pagination.currentPage === 1;
+            nextBtn.disabled = pagination.currentPage === pagination.totalPages;
+        }
+
+        function previousPage() {
+            if (currentPage > 1) {
+                loadData(currentPage - 1);
+            }
+        }
+
+        function nextPage() {
+            loadData(currentPage + 1);
+        }
+
+        function showError(message) {
+            document.getElementById('tableContent').innerHTML = `
+                <div class="error-state">
+                    <h3>⚠️ ${message}</h3>
+                </div>
+            `;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
