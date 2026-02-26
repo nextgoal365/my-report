@@ -9,7 +9,7 @@
 // 3. Paste this ENTIRE code
 // 4. Update SHEET_ID below
 // 5. Save & Deploy as Web App (Anyone can access)
-// 6. Copy the Web App URL
+// 6. Copy the Web App URL -- https://script.google.com/macros/s/AKfycbwcsJhE9ylCZz39Y_8WcvSsQ6LMxWISZ0TJXmuBRwLkSmUhRZGkRqDtj-VfENLIcSDl/exec
 // ================================================================
 
 const SHEET_ID       = '1WBcr2KD9Eb4hD81QxxENkaW15IO42iLc8fNfg9YEm34'; // ← Your Sheet ID
@@ -65,42 +65,64 @@ function doGet(e) {
     const range = sheet.getRange(2, 1, lastRow - 1, 8);
     const values = range.getValues();
     
-    // Calculate stats
-    const now = new Date();
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    
-    let todayCount = 0;
-    let monthCount = 0;
-    let pendingCount = 0;
-    let doneCount = 0;
-    let naCount = 0;
-    
-    // Format all data
-    const allData = values.map(row => {
-      const timestamp = row[0];
-      const rowDate = new Date(timestamp);
-      const status = (row[6] || 'P').toUpperCase();
-      
-      // Count stats
-      if (rowDate >= todayStart) todayCount++;
-      if (rowDate >= monthStart) monthCount++;
-      if (status === 'P') pendingCount++;
-      if (status === 'Y') doneCount++;
-      if (status === 'N') naCount++;
-      
-      return {
-        id:        row[7] || '',
-        timestamp: typeof timestamp === 'object' ? 
-                   timestamp.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : 
-                   timestamp,
-        name:      row[1] || '',
-        // email (row[2]) and phone (row[3]) NOT included - hidden
-        service:   row[4] || '',
-        message:   row[5] || '',
-        status:    status
-      };
-    });
+		// Calculate stats
+	const now = new Date();
+	const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+	const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+	let todayCount = 0;
+	let monthCount = 0;
+	let pendingCount = 0;
+	let doneCount = 0;
+	let naCount = 0;
+
+	// Format all data
+	const allData = values.map(row => {
+	  const timestamp = row[0];
+	  let rowDate;
+	  
+	  // Handle different timestamp formats
+	  if (timestamp instanceof Date) {
+		rowDate = timestamp;
+	  } else if (typeof timestamp === 'string') {
+		// Parse Indian format: "23/2/2026, 1:06:07 am"
+		// Convert to: "2/23/2026 1:06:07 AM" (US format for parsing)
+		const parts = timestamp.split(',');
+		if (parts.length === 2) {
+		  const datePart = parts[0].trim();  // "23/2/2026"
+		  const timePart = parts[1].trim();  // "1:06:07 am"
+		  
+		  const [day, month, year] = datePart.split('/');
+		  const dateStr = `${month}/${day}/${year} ${timePart}`;
+		  rowDate = new Date(dateStr);
+		} else {
+		  rowDate = new Date(timestamp);
+		}
+	  } else {
+		rowDate = new Date();
+	  }
+	  
+	  const status = (row[6] || 'P').toUpperCase();
+	  
+	  // Count stats
+	  if (rowDate >= todayStart) todayCount++;
+	  if (rowDate >= monthStart) monthCount++;
+	  if (status === 'P') pendingCount++;
+	  if (status === 'Y') doneCount++;
+	  if (status === 'N') naCount++;
+	  
+	  return {
+		id:        row[7] || '',
+		timestamp: typeof timestamp === 'object' ? 
+				   timestamp.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : 
+				   timestamp,
+		name:      row[1] || '',
+		phone:     row[3] || '',  // ← NOW INCLUDED for WhatsApp/Call
+		service:   row[4] || '',
+		message:   row[5] || '',
+		status:    status
+	  };
+	});
     
     // Sort by newest first (reverse)
     allData.reverse();
